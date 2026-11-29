@@ -33,6 +33,10 @@
 - **Where it applies:** When changing features update README.md.
 - **Why it exists:** Keeps README.md updated if added, improved, changed or deleted features that contain features and instructions.
 
+### 6. Canvas Overlay Bounds & Playfield Label Sync
+- **Where it applies:** Canvas rendering in `game.js` and playfield labels in `index.html`.
+- **Why it exists:** Prevents regressions found by Qodo review (PR #50 health bar clipped at canvas bottom; PR #53 stale legend text). Entity-attached overlays (health bars, indicators, labels drawn relative to `entity.x`/`entity.y`) must stay within `[0, canvas.width]` x `[0, canvas.height]` at the entity's movement-clamp extremes — verify by cross-checking clamp constants (`Math.max`/`Math.min` bounds) against indicator offsets. Any change to playfield text rendered on the canvas must be mirrored in the matching `index.html` legend elements (and vice versa) so labels never diverge.
+
 ## 🤖 Automated Trigger & Workflow (`ready-for-agent`)
 
 When an Issue in the GitHub repository is labeled with **`ready-for-agent`**, the AI agent must autonomously execute the following pipeline:

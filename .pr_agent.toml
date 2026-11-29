@@ -9,5 +9,6 @@ Specific bugs and edge cases to catch:
 - Game loop & Pause state: ensure timers, animations, and cooldowns freeze properly when the game is paused and do not jump on resume.
 - Input handling: check that keyboard and pointer/touch controls are isolated and release cleanly on window blur/focus loss without sticking.
 - Canvas & Collisions: verify entities stay within canvas bounds and expired/inactive hazards cannot deal damage.
+- Canvas overlays & labels: entity-attached bars/indicators must remain inside [0, canvas.width] x [0, canvas.height] at movement-clamp extremes; playfield text changes in game.js must stay synchronized with index.html legend elements.
 - Offline persistence: ensure localStorage reads/writes handle private browsing or quota errors gracefully without crashing the game loop.
 """
