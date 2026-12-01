@@ -686,12 +686,13 @@ function drawCollectible(item) {
 }
 
 function drawCatHealthBar() {
+  const barTop = cat.y + 50 > canvas.height ? -50 : 43;
   context.save();
   context.globalAlpha = 1;
   context.fillStyle = '#171717';
-  context.fillRect(-23, 43, 46, 7);
+  context.fillRect(-23, barTop, 46, 7);
   context.fillStyle = getHealthColor(health);
-  context.fillRect(-21, 45, 42 * (health / MAX_HEALTH), 3);
+  context.fillRect(-21, barTop + 2, 42 * (health / MAX_HEALTH), 3);
   context.restore();
 }
 
