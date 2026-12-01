@@ -2,6 +2,22 @@
 
 CATWALK is a small retro-style browser arcade game starring an upright black-and-white cat. The cat can wander freely across an open grid map, with simple standing and walking animations that respond to movement.
 
+## Quick Start (Clean Checkout)
+
+Everything needed to run the game is committed to the repository. No build step, package install, or gitignored files (such as `.agents/skills/`) are required.
+
+**Option 1 — open directly:** open `index.html` in any modern web browser.
+
+**Option 2 — local server:** from the repository root run:
+
+```sh
+python -m http.server 8000
+```
+
+then visit `http://localhost:8000/`.
+
+**Live demo:** the game is deployed on GitHub Pages at <https://irronroman19.github.io/catwalk-retro-game/>.
+
 ## Play
 
 Open `index.html` in a modern web browser. No build step, server, or dependency installation is required.
@@ -53,3 +69,37 @@ One rat spawns after a random 30-45 second interval at least 200 pixels from the
 ## Style
 
 The game uses a CRT-inspired dark-green board, grid-based open terrain, pixelated rendering, and a bold color-coded arcade HUD. The map no longer renders decorative terrain labels. The cat is drawn directly on the HTML canvas, so the game does not need external image assets.
+
+## Quality & Governance Checks
+
+All checks below are reproducible from a clean checkout using only tools already on a developer machine (Node.js and Git). None depend on gitignored files.
+
+**Syntax & whitespace:**
+
+```sh
+node --check game.js
+git diff --check
+```
+
+**Offline independence:** the game must stay 100% offline. Verify there are no external runtime or asset dependencies:
+
+```sh
+# ripgrep (any OS):
+rg -n "https?://|fetch\(|XMLHttpRequest" index.html game.js styles.css
+
+# or classic grep (macOS/Linux):
+grep -rnE "https?://|fetch\(|XMLHttpRequest" index.html game.js styles.css
+```
+
+Expected result: no matches.
+
+**DOM ID parity:** every element ID referenced by `game.js` must exist in `index.html` (and vice versa for interactive elements). Extract `id="..."` attributes from `index.html` and `querySelector('#...')` / `getElementById('...')` calls from `game.js` and compare the two sets — they must match exactly.
+
+**Canvas overlay bounds:** entity-attached canvas indicators (e.g., `drawCatHealthBar()` in `game.js`) must stay inside `[0, canvas.width]` x `[0, canvas.height]` at the entity's movement-clamp extremes. Cross-check clamp constants (e.g., `cat.y` clamped to `canvas.height - 44`) against indicator offsets so bars never clip past the canvas edge.
+
+### How the governance pieces fit together
+
+- **`AGENTS.md`** — the source of truth for project rules: the modular game loop, retro visual palette, measurable acceptance criteria, zero-dependency constraint, and the Canvas Overlay Bounds & Playfield Label Sync rule. It also defines the `ready-for-agent` pipeline for autonomous issue work.
+- **`.pr_agent.toml`** — configures the PR reviewer agent with project context: it is instructed to reject suggestions for external packages, CDNs, or network calls, and to specifically check pause-state freezing, input cleanup, canvas bounds, and `localStorage` safety.
+- **Qodo PR review** — automated review runs on every pull request; valid High/Medium findings must be fixed and the review re-run until clean, per the quality gate in `AGENTS.md`.
+- **Checkly synthetic monitoring** — external uptime checks periodically load the live GitHub Pages URL to confirm the deployed game stays reachable and renders; it complements the local checks above, which verify correctness before merge.
